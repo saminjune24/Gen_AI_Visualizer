@@ -8,10 +8,10 @@ song information, a visual medium and colours while retaining musical reactions.
 Final project for MSDS 466 (Applied Generative AI for Enterprises), by Samin Bahizad and Wendy Zhang.
 
 <p align="center">
-  <img src="outputs/demo_track/figures/section_images.png" width="900" alt="The four generated section images for the demo track">
+  <img src="outputs%20updated/demo_track/figures/section_images.png" width="900" alt="The four generated section images for the demo track">
 </p>
 
-**Demo:** [`visualizer.mp4`](outputs/demo_track/videos/visualizer.mp4) (audio-driven) vs. [`baseline.mp4`](outputs/demo_track/videos/baseline.mp4)
+**Demo:** [`visualizer.mp4`](outputs%20updated/demo_track/videos/visualizer.mp4) (audio-driven) vs. [`baseline.mp4`](outputs%20updated/demo_track/videos/baseline.mp4)
 (not audio-driven). GitHub does not play video inline, so click **View raw** or download the file to watch it with sound.
 
 ## Research question
@@ -31,7 +31,8 @@ Gen_AI_Visualizer/
 ├── genai_audio_visualizer.ipynb  ← the whole project, run top to bottom
 ├── requirements.txt
 ├── sample_inputs/                ← input clips (see sample_inputs/README.md)
-└── outputs/
+├── outputs updated/              ← latest run (with artist controls); same structure as outputs/, used in Results
+└── outputs/                      ← previous run
     ├── all_songs.csv             ← every song's results side by side (Section 25)
     └── <song>/                   ← one folder per song
         ├── videos/               ← visualizer.mp4 and baseline.mp4
@@ -172,7 +173,7 @@ Groove subjects now use flowing ribbons rather than rings. Actual CLIP tokenizat
 `N-fold symmetry, centered on dark background` and required prompt components.
 
 <p align="center">
-  <img src="outputs/demo_track/figures/layers.png" width="650" alt="Each section image split into parts, line art and light spots">
+  <img src="outputs%20updated/demo_track/figures/layers.png" width="650" alt="Each section image split into parts, line art and light spots">
 </p>
 
 ### Animation
@@ -213,31 +214,54 @@ versions, hashes and event provenance. `REFERENCE_VIDEO` can rescore a separatel
 ## Results
 
 Three 30-second clips: the demo track and two real songs (see [`sample_inputs/README.md`](sample_inputs/README.md)).
-Values follow the **latest saved Section 25 summary** (`continuous-onset-fixed-events-v3`), not the earlier ZIP. Detailed result cells
-are partly cleared; re-export matching CSVs/manifests when reproducing this snapshot.
+Values come from the latest run in [`outputs updated/`](outputs%20updated/) (evaluation `continuous-onset-fixed-events-v3`,
+renderer `original-first-artist-v1`): the side-by-side summary is [`all_songs.csv`](outputs%20updated/all_songs.csv), and each song's
+`tables/metrics.csv` holds the full metrics with 95% block-bootstrap intervals. The older [`outputs/`](outputs/) folder holds the
+previous run, before artist controls were added.
 
 | | Demo track | Naïka – *BARELY, BARELY* | Twenty One Pilots – *Drag Path* |
 |---|---|---|---|
 | Resolved tempo / key (artist supplied) | 120 BPM, A minor | 103 BPM, G minor | 95 BPM, E major |
+| Detected tempo / key (no artist input) | 117.5 BPM, A minor | 136.0 BPM, D# major | 95.7 BPM, B major |
+| Artist preset / colours | neon_filigree / automatic | painted_ribbons / blue, purple, pink | carved_clay / four hex colours |
 | **Archetype** (runner-up) | **party** (groove) | **groove** (euphoric) | **euphoric** (cinematic) |
 | Section profiles | dark_synth → groove → party → dark_synth | euphoric → groove → groove → groove | euphoric → chill → chill → euphoric |
-| Art style | neon filigree | impasto oil painting | carved clay relief |
+| Art style (prompt medium) | neon filigree | impasto oil painting | carved clay relief |
 | **Onset ↔ motion r** (audio vs. baseline) | **0.54** vs. −0.20 | **0.21** vs. −0.06 | **0.26** vs. −0.08 |
 | Loudness ↔ motion r | 0.49 vs. −0.09 | 0.46 vs. −0.46 | 0.58 vs. 0.06 |
-| **Kick contrast** | **4.21×** vs. 1.36× | **1.81×** vs. 0.94× | **2.38×** vs. 0.99× |
-| Snare contrast | 4.89× vs. 0.67× | 1.61× vs. 0.87× | 1.55× vs. 1.05× |
-| Vocal contrast | (no vocals) | 1.08× vs. 1.03× | 1.65× vs. 1.01× |
+| Loudness ↔ brightness r | 0.82 vs. 0.38 | 0.69 vs. −0.59 | 0.74 vs. 0.01 |
+| **Kick contrast** [95% CI] | **4.21×** [3.23–5.24] vs. 1.36× | **1.81×** [1.51–2.16] vs. 0.94× | **2.38×** [1.85–3.14] vs. 0.99× |
+| Snare contrast [95% CI] | 4.89× [4.26–5.81] vs. 0.67× | 1.61× [1.53–1.77] vs. 0.87× | 1.55× [1.32–1.82] vs. 1.05× |
+| Hi-hat contrast [95% CI] | 1.22× [1.13–1.33] vs. 1.03× | 1.52× [1.44–1.68] vs. 0.88× | 1.52× [1.32–1.82] vs. 0.95× |
+| Vocal contrast [95% CI] | (no vocals) | 1.08× [0.97–1.24] vs. 1.03× | 1.65× [1.07–2.63] vs. 1.01× |
+| Test report: pipeline / quality checks | 111 PASS / 16 PASS, 4 WARN | 111 PASS / 9 PASS, 1 WARN | 111 PASS / 8 PASS, 2 WARN |
 
-Artist inputs are not detector accuracy: the demo estimate remains 117.45 BPM. Changed images, inputs and evaluation rules prevent
-historical scores from isolating one modification.
+The audio-driven video beats the baseline on every alignment metric for every song. Where a 95% interval overlaps the baseline's, the
+test report flags a WARN: demo hi-hats, Naïka vocals, and *Drag Path* snares and vocals.
+
+Artist inputs are not detector accuracy. Without them the detectors estimate 117.5 BPM for the demo (2.1% off the true 120 BPM),
+and they disagree with the supplied tempo and key for Naïka (likely a tempo-octave and key error) and with the key for *Drag Path*.
+
+**Compared with the previous run** ([`outputs/all_songs.csv`](outputs/all_songs.csv)):
+
+| Audio-driven video | Demo track | Naïka | *Drag Path* |
+|---|---|---|---|
+| Onset ↔ motion r | 0.76 → **0.54** | 0.37 → **0.21** | 0.42 → **0.26** |
+| Loudness ↔ motion r | 0.33 → **0.49** | 0.49 → **0.46** | 0.69 → **0.58** |
+| Kick contrast | 1.25× → **4.21×** | 1.42× → **1.81×** | 1.85× → **2.38×** |
+| Snare contrast | 1.07× → **4.89×** | 1.17× → **1.61×** | 1.21× → **1.55×** |
+| Vocal contrast | – | 0.96× → **1.08×** | 1.44× → **1.65×** |
+
+The images, artist inputs and evaluation rules all changed between runs, so these differences cannot be traced to any single modification.
 
 <p align="center">
-  <img src="outputs/demo_track/figures/alignment.png" width="750" alt="Motion energy vs onset strength for both videos, and the cross-correlation">
+  <img src="outputs%20updated/demo_track/figures/alignment.png" width="750" alt="Motion energy vs onset strength for both videos, and the cross-correlation">
 </p>
 
 **What we learned:**
 
-* Onset correlation exceeds every timer baseline but is lower than the original. Kick/snare reactions strengthened; vocal results remain less convincing.
+* Onset correlation exceeds every timer baseline but is lower than in the previous run. Kick and snare reactions are much stronger
+  (demo kick 1.25× → 4.21×); vocal results remain less convincing (Naïka's interval still includes 1.0).
 * The latest demo checks give F1 **1.00** for unique drum-event times, kicks, all 112 hats, section boundaries and dramatic changes.
   Snare F1 is **0.59**: eight claps matched, with 11 extra labels. Beat F1 remains **0.78** and interior instrument-change F1 **0.67**.
 * Matching allows 50 ms drum error; hats now include overlaps and initial presence is scored separately. The demo local lag is one frame (+41.7 ms).
