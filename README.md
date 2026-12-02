@@ -16,12 +16,11 @@ Final project for MSDS 466 (Applied Generative AI for Enterprises), by Samin Bah
 
 ## Research question
 
-> Can audio-derived features guide generative artwork and animation so that the result feels more synchronized and connected to the
-> music than a visualizer that ignores the audio?
+Can audio-derived features guide generative artwork and animation so that the result feels more synchronized and connected to the music than a visualizer that ignores the audio?
 
 **Hypothesis:** the motion in the audio-driven visualizer will line up with the music more closely than the baseline's.
 
-The **baseline** uses the same images and effects, but runs them on fixed timers instead of the music. We compare the two with
+The baseline uses the same images and effects, but runs them on fixed timers instead of the music. We compare the two with
 measurements on the rendered frames (see [Evaluation](#evaluation)).
 
 ## Repository layout
@@ -56,10 +55,7 @@ python3.13 -m venv .venv
 ```
 
 You can also open the notebook in Jupyter Lab or VS Code with the `.venv` kernel and run all cells. No system FFmpeg is needed.
-It uses an NVIDIA GPU, an Apple-silicon GPU or the CPU, whichever is available.
 
-The original setup downloaded about 4.5 GB of models; updated runtime is not rebenchmarked. Images are cached until prompts or upstream
-images change. Demucs is required by default rather than silently substituting proxy stems.
 
 **Using another song:** put the file in `sample_inputs/`, add it to `SAMPLE_SONGS` in the configuration cell (section 2) and set `SONG`:
 
@@ -199,13 +195,13 @@ Set `VISUAL_STYLE = "modes"` for an alternative style where each shape family ha
 
 ### Evaluation
 
-* **Baseline:** same images, effects and static colour direction, but timer-driven controls: pulses every 0.7 s and sections at equal
+* Baseline--  same images, effects and static colour direction, but timer-driven controls: pulses every 0.7 s and sections at equal
   intervals. It tests temporal musical guidance, not completely audio-independent image generation.
-* **Alignment:** decode both MP4s through the same measurement function and use common masks/events. Correlate frame motion with
+* Alignment-- decode both MP4s through the same measurement function and use common masks/events. Correlate frame motion with
   `onset_strength_continuous` and RMS; keep causal `onset_event_pulse` separate. Local lag is reported separately from beat-ambiguous global peaks.
-* **Event-locked contrast:** motion around kicks, snares, hats or vocal accents divided by preceding motion, with block-bootstrap
+* Event-locked contrast-- motion around kicks, snares, hats or vocal accents divided by preceding motion, with block-bootstrap
   intervals. Above 1 indicates a reaction; responding to a detected event does not prove its label is correct.
-* **Ground truth:** score the synthesized demo against known events. Initial instrument presence is separate from interior transitions.
+* Ground truth--score the synthesized demo against known events. Initial instrument presence is separate from interior transitions.
   Real-song events are detector outputs unless independent annotations are supplied.
 
 Regional responses, image contrast and palette coverage are also exported. `evaluation_manifest.json` records metric definitions,
